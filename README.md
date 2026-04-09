@@ -9,7 +9,7 @@ git clone <repo-url>
 cd TelegramClaude
 cp .env.template .env   # fill in your values
 uv sync
-uv run python bot.py
+uv run python src/bot.py
 ```
 
 ## Bot Commands

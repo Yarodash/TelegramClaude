@@ -1,0 +1,13 @@
+{
+  "planPath": "docs/superpowers/plans/2026-04-03-telegram-claude-bridge.md",
+  "tasks": [
+    {"id": 0, "subject": "Task 0: Project setup and dependencies", "status": "pending"},
+    {"id": 1, "subject": "Task 1: AHK script — list mode", "status": "pending", "blockedBy": [0]},
+    {"id": 2, "subject": "Task 2: AHK script — paste mode", "status": "pending", "blockedBy": [1]},
+    {"id": 3, "subject": "Task 3: AHK script — screen mode", "status": "pending", "blockedBy": [1]},
+    {"id": 4, "subject": "Task 4: Python AHK bridge wrapper", "status": "pending", "blockedBy": [2, 3]},
+    {"id": 5, "subject": "Task 5: Telegram bot + FastAPI server", "status": "pending", "blockedBy": [4]},
+    {"id": 6, "subject": "Task 6: End-to-end verification", "status": "pending", "blockedBy": [5]}
+  ],
+  "lastUpdated": "2026-04-03T18:00:00Z"
+}

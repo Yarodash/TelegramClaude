@@ -13,7 +13,7 @@ from fastapi import FastAPI, UploadFile, File
 from pydantic import BaseModel
 import uvicorn
 
-load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env"))
 
 import ahk_bridge
 
