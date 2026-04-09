@@ -20,8 +20,12 @@ if (mode = "list") {
     DoPaste()
 } else if (mode = "screen") {
     DoScreen()
+} else if (mode = "settitle") {
+    DoSetTitle()
+} else if (mode = "close") {
+    DoClose()
 } else {
-    FileAppend("Usage: console_bridge.ahk list | paste <number> <text> | screen <number>`n", "*")
+    FileAppend("Usage: console_bridge.ahk list | paste <number> <text> | screen <number> | settitle <number> <title>`n", "*")
     ExitApp(1)
 }
 
@@ -33,18 +37,32 @@ GetWindowList() {
     results := []
     number  := 0
 
-    ; Collect all matching HWNDs preserving z-order (WinGet returns top-first)
+    ; Collect all matching HWNDs
     hwnds := []
 
     ; Windows Terminal
     termHwnds := WinGetList("ahk_class CASCADIA_HOSTING_WINDOW_CLASS")
     for hwnd in termHwnds
-        hwnds.Push(hwnd)
+        hwnds.Push(Integer(hwnd))
 
     ; Classic console windows (cmd / PowerShell)
     consoleHwnds := WinGetList("ahk_class ConsoleWindowClass")
     for hwnd in consoleHwnds
-        hwnds.Push(hwnd)
+        hwnds.Push(Integer(hwnd))
+
+    ; Sort by hwnd value for stable ordering (z-order changes on activation)
+    n := hwnds.Length
+    Loop n - 1 {
+        i := A_Index
+        Loop n - i {
+            j := A_Index
+            if (hwnds[j] > hwnds[j + 1]) {
+                tmp := hwnds[j]
+                hwnds[j] := hwnds[j + 1]
+                hwnds[j + 1] := tmp
+            }
+        }
+    }
 
     for hwnd in hwnds {
         title := WinGetTitle("ahk_id " hwnd)
@@ -138,6 +156,10 @@ DoPaste() {
 
     Send("^v")
     Sleep(150)
+    Send("{Enter}")
+    Sleep(500)
+    Send("{Enter}")
+    Sleep(500)
     Send("{Enter}")
     Sleep(100)
 
@@ -279,6 +301,56 @@ DoScreen() {
 
     FileAppend(outPath . "`n", "*")
     ExitApp(0)
+}
+
+; ===========================================================================
+; Mode 5: close <number>
+; ===========================================================================
+DoClose() {
+    if (A_Args.Length < 2) {
+        FileAppend("ERROR: close requires <number>`n", "*")
+        ExitApp(1)
+    }
+    targetNum := Integer(A_Args[2])
+    windows := GetWindowList()
+    for win in windows {
+        if (win.number = targetNum) {
+            WinClose("ahk_id " win.hwnd)
+            FileAppend("OK`n", "*")
+            ExitApp(0)
+        }
+    }
+    FileAppend("ERROR: window number " targetNum " not found`n", "*")
+    ExitApp(1)
+}
+
+; ===========================================================================
+; Mode 4: settitle <number> <title>
+; ===========================================================================
+DoSetTitle() {
+    if (A_Args.Length < 3) {
+        FileAppend("ERROR: settitle requires <number> <title>`n", "*")
+        ExitApp(1)
+    }
+    targetNum := Integer(A_Args[2])
+    title := A_Args[3]
+    if (A_Args.Length > 3) {
+        idx := 4
+        while (idx <= A_Args.Length) {
+            title .= " " . A_Args[idx]
+            idx++
+        }
+    }
+    windows := GetWindowList()
+    for win in windows {
+        if (win.number = targetNum) {
+            WinSetTitle(title, "ahk_id " win.hwnd)
+            FileAppend("OK`n", "*")
+            ExitApp(0)
+        }
+    }
+    FileAppend("ERROR: window number " targetNum " not found`n", "*")
+    ExitApp(1)
 }
 
 ; ===========================================================================
