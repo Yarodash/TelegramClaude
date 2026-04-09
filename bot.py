@@ -184,8 +184,7 @@ async def cmd_start(message: types.Message):
     active_chat_id = message.chat.id
     await message.answer(
         "Telegram-Claude Bridge active.\n"
-        "/consoles — list terminals\n"
-        "/select <N> — select console\n"
+        "/select [N] — list terminals or select by number\n"
         "/screen [N] — screenshot console\n"
         "/create <path> — launch new claude\n"
         "/close <N> — close terminal\n"
@@ -193,24 +192,6 @@ async def cmd_start(message: types.Message):
         reply_markup=MAIN_KB,
     )
 
-
-@dp.message(Command("consoles"))
-async def cmd_consoles(message: types.Message):
-    global active_chat_id
-    active_chat_id = message.chat.id
-    try:
-        consoles = ahk_bridge.list_consoles()
-    except Exception as e:
-        await message.answer(f"Error: {e}")
-        return
-    if not consoles:
-        await message.answer("No terminal windows found.")
-        return
-    lines = []
-    for c in consoles:
-        label = launched_consoles.get(c["hwnd"], c["title"])
-        lines.append(f"{c['number']}. {label}")
-    await message.answer("\n".join(lines))
 
 
 @dp.message(Command("select"))

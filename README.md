@@ -17,8 +17,7 @@ uv run python bot.py
 | Command | Description |
 |---------|-------------|
 | `/start` | Activate bot (required after each restart) |
-| `/consoles` | List open terminals |
-| `/select <N>` | Select terminal by number |
+| `/select [N]` | List terminals, or select by number |
 | `/screen [N]` | Screenshot terminal |
 | `/create <path>` | Launch new Claude session in directory |
 | `/close <N>` | Close terminal |
